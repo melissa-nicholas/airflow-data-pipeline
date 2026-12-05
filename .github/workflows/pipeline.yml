@@ -1,0 +1,16 @@
+name: Pipeline validation
+on: [push, pull_request]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Validate DAG import
+        run: python dags/dbt_duckdb_dag.py
+      - name: Build and test models
+        working-directory: dbt_duckdb_project
+        run: dbt build --profiles-dir .
