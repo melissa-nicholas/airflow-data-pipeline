@@ -131,4 +131,4 @@ This setup could easily be adapted to power dashboards, cohort analysis, LTV tra
 
 **Melissa Nicholas**  
 Senior Analytics Engineer | Applied Statistician | Data Nerd & Systems Thinker  
-[Connect on LinkedIn](https://www.linkedin.com/in/melissa-nicholas-7a143593/)
+[Connect on LinkedIn](https://www.linkedin.com/in/melissa-c-nicholas/)
