@@ -79,10 +79,13 @@ This project includes an [Apache Airflow](https://airflow.apache.org/) DAG that 
 
 DAG file: `dags/dbt_duckdb_dag.py`. Set `DBT_PROJECT_DIR` to override the default repository-relative location.
 
-### Airflow Grid View (original task layout)
+### Successful local Airflow execution
 
+![Successful DAG run](https://github.com/user-attachments/assets/4721530d-f288-4a30-b620-4d037f41bfd2)
 
-![Airflow Grid View](assets/airflow_grid_view.png)
+![dbt build task logs](https://github.com/user-attachments/assets/0f9ef33d-59b3-42a9-aac1-2075e5c0b3ce)
+
+Validated manually in a Python 3.11 Docker container using Airflow standalone.
 
 ---
 
@@ -111,10 +114,11 @@ Or start a local Airflow instance:
 ```bash
 export AIRFLOW_HOME="$PWD/airflow_home"
 export AIRFLOW__CORE__DAGS_FOLDER="$PWD/dags"
+export AIRFLOW__CORE__LOAD_EXAMPLES=False
 airflow standalone
 ```
 
-Open http://localhost:8080 and trigger `dbt_duckdb_pipeline`. Use the credentials printed by Airflow.
+Open http://localhost:8080 and trigger `dbt_duckdb_pipeline`. Use the credentials printed by Airflow or stored in `$AIRFLOW_HOME/simple_auth_manager_passwords.json.generated`. Unpause the DAG before triggering it.
 
 ## Model grain and limitations
 
