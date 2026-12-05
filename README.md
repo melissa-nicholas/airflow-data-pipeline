@@ -1,6 +1,6 @@
-# dbt + Airflow + DuckDB: Mini Star Schema Analytics Project
+# Orchestrated ELT and Dimensional Modeling
 
-This project simulates a real-world ELT pipeline using Apache Airflow and dbt to transform raw e-commerce order data into clean, queryable tables. It uses DuckDB as a local analytical engine and follows modern data engineering principles, including modular SQL modeling, data testing, and DAG orchestration. 
+A local reference implementation of an ELT pipeline that separates orchestration, transformation, and analytical storage. Airflow coordinates dbt models and tests against DuckDB, transforming raw order data into a dimensional model for downstream analytics. 
 
 ## Tech Stack
 
@@ -44,7 +44,7 @@ The pipeline builds a star schema with:
      └───────────┘
 ```
 
-## Example Metrics (could be extended)
+## Potential downstream metrics
 - Total sales by category
 - Customers by region
 - Repeat customer rate
@@ -117,7 +117,7 @@ dags/dbt_duckdb_pipeline.py
 
 This project simulates a modern ELT workflow in production. The DAG orchestrates a dbt transformation pipeline that turns raw order data into clean, analytics-ready models.
 
-It’s a lightweight yet powerful example of:
+The implementation demonstrates:
 - Using Airflow to automate data workflows
 - Structuring dbt models with staging, marts, and tests
 - Working with DuckDB for fast, local analytics
@@ -129,6 +129,6 @@ This setup could easily be adapted to power dashboards, cohort analysis, LTV tra
 
 ## Author
 
-**Built with ❤️ by Melissa Nicholas**  
-Senior BI Engineer | Data Nerd | Dashboard Whisperer  
+**Melissa Nicholas**  
+Senior Analytics Engineer | Applied Statistician | Data Nerd & Systems Thinker  
 [Connect on LinkedIn](https://www.linkedin.com/in/melissa-nicholas-7a143593/)
