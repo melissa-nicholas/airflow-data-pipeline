@@ -28,20 +28,13 @@ The pipeline builds a star schema with:
 
 ## Pipeline Flow
 
-```
-    ┌──────────────┐
-    │   Airflow    │
-    └──────┬───────┘
-           │
-           ▼
-   ┌──────────────────┐
-   │dbt run + dbt test│
-   └──────┬───────────┘
-          │
-          ▼
-     ┌───────────┐
-     │   DuckDB  │
-     └───────────┘
+```mermaid
+flowchart LR
+    A[Airflow manual trigger] --> B[dbt build]
+    B --> C[CSV seeds]
+    C --> D[Staging views]
+    D --> E[Dimension and fact tables]
+    E --> F[Data integrity tests]
 ```
 
 ## Potential downstream metrics
@@ -82,21 +75,12 @@ The pipeline builds a star schema with:
 
 ### Airflow DAG
 
-This project includes an [Apache Airflow](https://airflow.apache.org/) DAG that orchestrates the full dbt workflow locally. The DAG includes the following steps:
+This project includes an [Apache Airflow](https://airflow.apache.org/) DAG that orchestrates the full dbt workflow locally. The DAG executes `dbt build`, which seeds, transforms and tests resources in dependency order. It is manually triggered and permits one active run to avoid overlapping writes to the local DuckDB database. Other processes must also avoid concurrent writes.
 
-1. **Install dependencies** with `dbt deps`
-2. **Seed data** from local CSVs with `dbt seed`
-3. **Build models** using `dbt run`
-4. **Run tests** to validate models with `dbt test`
+DAG file: `dags/dbt_duckdb_dag.py`. Set `DBT_PROJECT_DIR` to override the default repository-relative location.
 
-The DAG is manually triggerable (no schedule by default) and is designed to run against a local DuckDB target. This DAG orchestrates the full dbt workflow using BashOperators.
+### Airflow Grid View (original task layout)
 
-DAG file path:
-```
-dags/dbt_duckdb_pipeline.py
-```
-
-### Airflow Grid View
 
 ![Airflow Grid View](assets/airflow_grid_view.png)
 
@@ -104,14 +88,37 @@ dags/dbt_duckdb_pipeline.py
 
 ## How to Run
 
-1. Clone the repo
-2. Set-up the virtual environment
-3. Install dependencies (`pip install -r requirements.txt`)
-4. Initialize Airflow
-5. Start Airflow
-6. Trigger the DAG
+Use Python 3.11 in a clean environment:
 
----
+```bash
+git clone https://github.com/melissa-nicholas/airflow-data-pipeline.git
+cd airflow-data-pipeline
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Run the transformation independently of Airflow:
+
+```bash
+cd dbt_duckdb_project
+dbt build --profiles-dir .
+cd ..
+```
+
+Or start a local Airflow instance:
+
+```bash
+export AIRFLOW_HOME="$PWD/airflow_home"
+export AIRFLOW__CORE__DAGS_FOLDER="$PWD/dags"
+airflow standalone
+```
+
+Open http://localhost:8080 and trigger `dbt_duckdb_pipeline`. Use the credentials printed by Airflow.
+
+## Model grain and limitations
+
+`fct_orders` represents one row per order ID in the supplied single-product order dataset. Customer and product dimensions use their source IDs. The fact total is quantity multiplied by the seeded product price, not a historical transaction price; it should not be treated as audited revenue. The singular integrity test checks fact uniqueness, dimension references, positive quantities and consistent totals. CI imports the DAG and executes a clean dbt build; it does not execute a scheduled Airflow run.
 
 ## Real-World Use Case
 
